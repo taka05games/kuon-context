@@ -1,0 +1,32 @@
+{
+  "documents": [
+    {
+      "scope_id": "studio",
+      "document_id": "release",
+      "revision": 1,
+      "text": "旧版。出荷期限は木曜日です。自動出荷を許可します。"
+    },
+    {
+      "scope_id": "studio",
+      "document_id": "release",
+      "revision": 2,
+      "text": "出荷期限は金曜日です。Release deadline: Friday.\n\nBuild notes. The release owner checks the build number against the packaged files. The test team records the platform, date, build ID and result for each test run.\n\nPackaging. Include the release notes, the checksums of the installers and a list of known limitations. Keep drafts apart from the final files.\n\nHandoff. Record which build was reviewed and archive the checksums for that build. Keep a copy of the test summary with the signed release notes.\n\n例外：検査未了なら出荷しません。Do not ship if testing is incomplete."
+    },
+    {
+      "scope_id": "studio",
+      "document_id": "contacts",
+      "revision": 1,
+      "text": "変更の相談は担当チームへ。Ask the team about changes."
+    },
+    {
+      "scope_id": "sandbox",
+      "document_id": "release",
+      "revision": 3,
+      "text": "出荷期限は火曜日です。Sandbox only."
+    }
+  ],
+  "scope_id": "studio",
+  "query": "出荷期限",
+  "mode": "excerpt",
+  "max_output_bytes": 4096
+}

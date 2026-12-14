@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kuon-context"
+version = "0.1.0"
+description = "Build source-verifiable context from scoped, versioned documents with a UTF-8 byte budget"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {file = "LICENSE"}
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/taka05games/kuon-context"
+Issues = "https://github.com/taka05games/kuon-context/issues"
+
+[tool.setuptools]
+packages = ["kuon_context"]
