@@ -44,6 +44,7 @@ Both fixtures ask for **出荷期限** (shipping deadline). The current document
 }
 ```
 
+- Use a single value for each JSON object key. Repeating a key, including in a document or with a different JSON escape spelling, rejects the whole request. This prevents two parsers from selecting different scopes from the same input.
 - Supply only documents the caller is authorized to read. The command has no built-in memory store. Your application selects the records and decides what, if anything, to forward to a model. Treat returned text as untrusted source material.
 - Each record requires exactly the four fields shown above. The largest non-negative integer revision (up to 2147483647) wins per document in the requested scope, before matching. Duplicate scope, document ID and revision combinations fail validation. All records are validated, including those in other scopes.
 - Up to 64 records, 32 KiB of UTF-8 text per document. Compact record JSON plus the query and requested scope ID must fit in 256 KiB. IDs must be trimmed and nonempty, up to 128 UTF-8 bytes each. A searchable query of up to 512 UTF-8 bytes is required in both modes.

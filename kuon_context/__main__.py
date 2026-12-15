@@ -20,9 +20,17 @@ def emit(packet, limit):
         fail()
     sys.stdout.buffer.write(data)
 
+def _unique_object_pairs(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate key")
+        result[key] = value
+    return result
+
 def main():
     try:
-        obj = json.loads(sys.stdin.buffer.read().decode("utf-8", "strict"))
+        obj = json.loads(sys.stdin.buffer.read().decode("utf-8", "strict"), object_pairs_hook=_unique_object_pairs)
         if not isinstance(obj, dict):
             fail()
         scope = obj["scope_id"]

@@ -39,7 +39,7 @@ class CommandTests(unittest.TestCase):
         proc = self.run_cli(raw)
         self.assertNotEqual(proc.returncode, 0)
         self.assertEqual(proc.stdout, b"")
-        self.assertTrue(proc.stderr.strip())
+        self.assertEqual(proc.stderr.splitlines(), [b"kuon_context error"])
         self.assertEqual(len(proc.stderr.splitlines()), 1)
         self.assertNotIn(b"Traceback", proc.stderr)
         self.assertNotIn(b"private-fixture", proc.stderr)
@@ -78,6 +78,41 @@ class CommandTests(unittest.TestCase):
         req = example("complete")
         req["max_output_bytes"] = 600
         self.reject(wire(req))
+
+    def test_rejects_ambiguous_keys_before_selecting_a_scope(self):
+        raw = wire(example("excerpt"))
+        for name in (b"scope_id", b"scope\\u005fid"):
+            with self.subTest(name=name):
+                self.reject(b'{"' + name + b'":"private-fixture",' + raw[1:])
+
+    def test_rejects_duplicate_keys_in_documents_and_nested_objects(self):
+        raw = wire(example("complete"))
+        self.reject(raw.replace(b'"revision":', b'"revision":9,"revision":', 1))
+        self.reject(b'{"extra":{"same":1,"same":2},' + raw[1:])
+
+    def test_escaped_nested_duplicate_is_rejected_before_schema_validation(self):
+        for mode in ("complete", "excerpt"):
+            raw = wire(example(mode))
+            valid = b'{"extra":{"x":1},' + raw[1:]
+            self.assertEqual(self.success(json.loads(valid)), self.success(example(mode)))
+            self.reject(br'{"extra":{"x":1,"\u0078":2},' + raw[1:])
+
+    def test_duplicates_are_local_to_one_object(self):
+        raw = wire(example("complete"))
+        self.reject(b'{"extra":[{"x":null,"x":null}],' + raw[1:])
+        request = example("complete")
+        request["extra"] = [{"x": 1}, {"x": 2}]
+        self.assertEqual(self.success(request), self.success(example("complete")))
+
+    def test_scope_isolation_survives_equal_ids_and_revisions(self):
+        for mode in ("complete", "excerpt"):
+            request = example(mode)
+            original = self.success(request)
+            foreign = dict(request["documents"][1], scope_id="elsewhere",
+                           text=request["query"] + " private-fixture")
+            request["documents"].insert(0, foreign)
+            request["documents"].reverse()
+            self.assertEqual(original, self.success(request))
 
     def test_short_quote_covers_its_entire_document(self):
         req = example("excerpt")
@@ -135,7 +170,6 @@ class CommandTests(unittest.TestCase):
             req = example(mode)
             req["documents"][-1]["revision"] = "private-fixture"
             self.reject(wire(req))
-
 
     def test_tight_budget_counts_metadata(self):
         req = example("excerpt")
